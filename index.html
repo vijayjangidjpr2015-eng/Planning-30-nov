@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Summary Dashboard</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Configure Tailwind to use Inter font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        /* Basic page styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Simple CSS loader */
+        .loader {
+            border: 5px solid #f3f3f3; /* Light grey */
+            border-top: 5px solid #3498db; /* Blue */
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* New "alarming" pulse animation */
+        @keyframes pulse-alarm {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.85;
+                transform: scale(1.01);
+            }
+        }
+        .alarm-pulse {
+            animation: pulse-alarm 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="container max-w-7xl mx-auto p-4 sm:p-8">
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900">
+                --PLANNING--
+            </h1>
+            <p class="text-lg sm:text-xl text-gray-600 mt-2">
+                Real-time data from Google Sheets
+            </p>
+        </header>
+
+        <!-- Loading and Error States -->
+        <div id="loader" class="loader"></div>
+        <div id="error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative mb-6" role="alert">
+            <strong class="font-bold">Error:</strong>
+            <span class="block sm:inline" id="error-text"></span>
+        </div>
+
+        <!-- Main Dashboard Content (hidden by default) -->
+        <div id="dashboard-content" class="hidden">
+
+            <!-- Summary Section -->
+            <section id="summary-section" class="mb-8">
+                <h2 class="text-2xl font-semibold text-gray-900 mb-4 text-center">
+                    Summary
+                </h2>
+                <!-- KPI Cards Section (Replaced) -->
+                <div class="grid grid-cols-1 gap-6 mb-8">
+                    <!-- Star Figure Card (Now "alarming" and linked to Overview B6) -->
+                    <div class="bg-white shadow-lg rounded-xl p-6 sm:p-8 transition-all duration-300 hover:shadow-xl border-4 border-red-600 alarm-pulse">
+                        <h2 class="text-2xl font-semibold text-gray-700 uppercase tracking-wider text-center flex items-center justify-center gap-2">
+                            <span>⭐</span>
+                            To Be Arranged
+                            <span>⭐</span>
+                        </h2>
+                        <p id="star-figure" class="mt-4 text-5xl sm:text-6xl font-bold text-red-700 text-center">
+                            0
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Data Table Section -->
+                <div class="bg-white shadow-lg rounded-xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50" id="table-header-summary">
+                                <!-- JS will inject header row here -->
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="table-body-summary">
+                                <!-- JS will inject data rows here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Additional Figures Section Removed -->
+            
+            </section>
+
+            <!-- New Overview Section -->
+            <section id="overview-section" class="mb-8">
+                <h2 class="text-2xl font-semibold text-gray-900 mb-4 text-center">
+                    Overview
+                </h2>
+                <div class="bg-white shadow-lg rounded-xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50" id="table-header-overview">
+                                <!-- JS will inject header row here -->
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="table-body-overview">
+                                <!-- JS will inject data rows here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Judgement Section -->
+            <section id="judgement-section" class="mb-8">
+                <h2 class="text-2xl font-semibold text-gray-900 mb-4 text-center">
+                    Judgement
+                </h2>
+                <div class="bg-white shadow-lg rounded-xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50" id="table-header-judgement">
+                                <!-- JS will inject header row here -->
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="table-body-judgement">
+                                <!-- JS will inject data rows here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- New Shadi Exp Section -->
+            <section id="shadi-exp-section" class="mb-8">
+                <h2 class="text-2xl font-semibold text-gray-900 mb-4 text-center">
+                    Shadi Exp
+                </h2>
+                
+                <!-- New Total Card -->
+                <div id="shadi-total-card" class="bg-white shadow-lg rounded-xl p-4 sm:p-6 mb-6">
+                    <h3 class="text-lg font-medium text-gray-500 uppercase tracking-wider text-center">
+                        Total Shadi Exp
+                    </h3>
+                    <p id="shadi-total-amount" class="mt-2 text-3xl sm:text-4xl font-bold text-gray-900 text-center">
+                        0
+                    </p>
+                </div>
+
+                <div class="bg-white shadow-lg rounded-xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50" id="table-header-shadi">
+                                <!-- JS will inject header row here -->
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="table-body-shadi">
+                                <!-- JS will inject data rows here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        // Wait for the DOM to be fully loaded before running the script
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchAllData();
+        });
+
+        // --- Configuration ---
+        // Sheet 1: Summary
+        const SUMMARY_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS7KXvdB7_AqyEPJKBsoztEYi_01sfT5qfwqEjEvu-pi3z1aeJmTdwR_L5DsBD_7FUWdwWt5xYpYl76/pub';
+        const SUMMARY_GID = '1295603396';
+        const SUMMARY_RANGE = 'A1:E12'; // Changed from A1:E5
+        const FULL_SUMMARY_URL = `${SUMMARY_SHEET_URL}?gid=${SUMMARY_GID}&range=${SUMMARY_RANGE}&output=csv&_=${new Date().getTime()}`; // Add timestamp to bypass cache
+
+        // Sheet 2: Judgement
+        // Note: The /pub?output=csv URL doesn't support the 'range' parameter.
+        // We will fetch the whole published sheet and slice the first 12 rows (A1:D12) in JS.
+        const FULL_JUDGEMENT_URL = `https://docs.google.com/spreadsheets/d/e/2PACX-1vTYGEPG9Y_auf74HdkQXbFpbOr_H5NFeJGtYHbjBkaBNgC0vSf9ow1WBOtlMXl5GekeUCjTYrwthYsX/pub?output=csv&_=${new Date().getTime()}`;
+        const JUDGEMENT_ROWS_TO_TAKE = 12; // A1 to D12 = 12 rows
+
+        // Sheet 3: Overview
+        const OVERVIEW_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTYGEPG9Y_auf74HdkQXbFpbOr_H5NFeJGtYHbjBkaBNgC0vSf9ow1WBOtlMXl5GekeUCjTYrwthYsX/pub';
+        const OVERVIEW_GID = '108502489';
+        const OVERVIEW_RANGE = 'A1:B6';
+        const FULL_OVERVIEW_URL = `${OVERVIEW_SHEET_URL}?gid=${OVERVIEW_GID}&range=${OVERVIEW_RANGE}&output=csv&_=${new Date().getTime()}`;
+
+        // Sheet 4: Shadi Exp
+        const SHADI_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS7KXvdB7_AqyEPJKBsoztEYi_01sfT5qfwqEjEvu-pi3z1aeJmTdwR_L5DsBD_7FUWdwWt5xYpYl76/pub';
+        const SHADI_GID = '834506889';
+        const SHADI_RANGE = 'A1:G1000';
+        const FULL_SHADI_URL = `${SHADI_SHEET_URL}?gid=${SHADI_GID}&range=${SHADI_RANGE}&output=csv&_=${new Date().getTime()}`;
+
+        // --- DOM Elements ---
+        const loader = document.getElementById('loader');
+        const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+        const dashboardContent = document.getElementById('dashboard-content');
+        
+        // Summary KPI Elements
+        const starFigureEl = document.getElementById('star-figure');
+        
+        // Summary Table Elements
+        const tableHeaderSummaryEl = document.getElementById('table-header-summary');
+        const tableBodySummaryEl = document.getElementById('table-body-summary');
+
+        // Judgement Table Elements
+        const tableHeaderJudgementEl = document.getElementById('table-header-judgement');
+        const tableBodyJudgementEl = document.getElementById('table-body-judgement');
+
+        // Overview Table Elements
+        const tableHeaderOverviewEl = document.getElementById('table-header-overview');
+        const tableBodyOverviewEl = document.getElementById('table-body-overview');
+
+        // Shadi Exp Table Elements
+        const tableHeaderShadiEl = document.getElementById('table-header-shadi');
+        const tableBodyShadiEl = document.getElementById('table-body-shadi');
+        const shadiTotalAmountEl = document.getElementById('shadi-total-amount');
+
+        // Figure elements removed
+
+        /**
+         * Fetches and processes data from all Google Sheets
+         */
+        async function fetchAllData() {
+            showLoader(true);
+            showError(null);
+
+            try {
+                // Fetch all sheets concurrently
+                const [summaryResponse, judgementResponse, overviewResponse, shadiResponse] = await Promise.all([
+                    fetch(FULL_SUMMARY_URL),
+                    fetch(FULL_JUDGEMENT_URL),
+                    fetch(FULL_OVERVIEW_URL),
+                    fetch(FULL_SHADI_URL) // Add new fetch
+                ]);
+
+                // Check all responses
+                if (!summaryResponse.ok) {
+                    throw new Error(`Failed to fetch Summary: ${summaryResponse.status} ${summaryResponse.statusText}`);
+                }
+                if (!judgementResponse.ok) {
+                    throw new Error(`Failed to fetch Judgement: ${judgementResponse.status} ${judgementResponse.statusText}`);
+                }
+                if (!overviewResponse.ok) {
+                    throw new Error(`Failed to fetch Overview: ${overviewResponse.status} ${overviewResponse.statusText}`);
+                }
+                if (!shadiResponse.ok) { // Add new check
+                    throw new Error(`Failed to fetch Shadi Exp: ${shadiResponse.status} ${shadiResponse.statusText}`);
+                }
+
+                // Get text data
+                const summaryCsv = await summaryResponse.text();
+                const judgementCsv = await judgementResponse.text();
+                const overviewCsv = await overviewResponse.text();
+                const shadiCsv = await shadiResponse.text(); // Add new text retrieval
+
+                // Process each dataset
+                // IMPORTANT: processSummaryData now populates the KPI cards
+                processSummaryData(summaryCsv); 
+                processOverviewData(overviewCsv);
+                processJudgementData(judgementCsv);
+                processShadiData(shadiCsv); // Add new processing call
+                
+                // Show dashboard content only after all processing is successful
+                dashboardContent.classList.remove('hidden');
+
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                showError(error.message || 'An unknown error occurred.');
+            } finally {
+                showLoader(false);
+            }
+        }
+
+        /**
+         * Parses the CSV text for the Summary data
+         * @param {string} csvText - The raw CSV data as a string
+         */
+        function processSummaryData(csvText) {
+            const lines = csvText.split('\n').filter(line => line.trim() !== '');
+            
+            if (lines.length < 2) {
+                showError('No data found in the Summary sheet.');
+                return; // Stop processing this part if no data
+            }
+
+            const headers = parseCsvRow(lines[0]);
+            // All data rows (from line 2 onwards)
+            const allRows = lines.slice(1).map(line => parseCsvRow(line));
+
+            if (allRows.length === 0) {
+                showError('No data rows found in Summary sheet.');
+                return;
+            }
+
+            // --- New Logic: Extract figures from C12 and D12 for main KPI cards ---
+            // A1:E12 means 11 data rows (index 0-10)
+            // Row 12 is at index 10
+            /* --- THIS LOGIC IS NO LONGER NEEDED ---
+            if (allRows.length >= 11) {
+                const row12 = allRows[10]; // Get row 12 data
+                const c12Val = row12[2]; // Column C is index 2
+                const d12Val = row12[3]; // Column D is index 3
+                
+                const currentTotal = parseFloat(String(c12Val).replace(/[^0-9.-]+/g, '')) || 0;
+                const upcomingTotal = parseFloat(String(d12Val).replace(/[^0-9.-]+/g, '')) || 0;
+                const grandTotal = currentTotal + upcomingTotal;
+                
+                // Populate the main KPI cards
+                currentTotalEl.textContent = currentTotal.toLocaleString();
+                upcomingTotalEl.textContent = upcomingTotal.toLocaleString();
+                grandTotalEl.textContent = grandTotal.toLocaleString();
+
+            } else {
+                console.warn('Summary sheet does not have 12 rows, cannot extract figures from C12/D12 for KPI cards.');
+                currentTotalEl.textContent = 'N/A';
+                upcomingTotalEl.textContent = 'N/A';
+                grandTotalEl.textContent = 'N/A';
+            }
+            */
+
+            // --- Existing Logic: Populate table with A1:E5 data ---
+            // The table should only show the data from rows 2-5 (4 data rows)
+            const tableRows = allRows.slice(0, 4); // Get first 4 data rows
+            
+            // Populate the data table
+            populateTable(headers, tableRows, tableHeaderSummaryEl, tableBodySummaryEl);
+        }
+
+        /**
+         * Parses the CSV text for the Overview data
+         * @param {string} csvText - The raw CSV data as a string
+         */
+        function processOverviewData(csvText) {
+            const lines = csvText.split('\n').filter(line => line.trim() !== '');
+            
+            if (lines.length < 2) {
+                showError('No data found in the Overview sheet.');
+                return; 
+            }
+
+            const headers = parseCsvRow(lines[0]);
+            const rows = lines.slice(1).map(line => parseCsvRow(line));
+            
+            // --- New Logic: Extract B6 for Star Figure ---
+            // A1:B6 means 5 data rows (index 0-4)
+            if (rows.length >= 5 && starFigureEl) { // Need 5 data rows to get to row 6
+                const row6Data = rows[4]; // Data row 5 is index 4 (A6, B6)
+                if (row6Data && row6Data.length > 1) {
+                    const b6Value = row6Data[1]; // Get value from B column
+                    // Clean the value just in case it has formatting
+                    const cleanValue = String(b6Value).replace(/[^0-9.-]+/g, '');
+                    let displayValue = 'N/A';
+                    
+                    if (cleanValue !== '' && !isNaN(parseFloat(cleanValue))) {
+                         displayValue = parseFloat(cleanValue).toLocaleString();
+                    } else if (b6Value) {
+                        displayValue = b6Value; // Use raw text if not a number
+                    }
+                    
+                    starFigureEl.textContent = displayValue;
+                } else {
+                    starFigureEl.textContent = 'N/A';
+                }
+            } else if (starFigureEl) {
+                console.warn('Could not extract B6 from Overview sheet for Star Figure.');
+                starFigureEl.textContent = 'N/A';
+            }
+            
+            populateTable(headers, rows, tableHeaderOverviewEl, tableBodyOverviewEl);
+        }
+
+        /**
+         * Parses the CSV text for the Judgement data
+         * @param {string} csvText - The raw CSV data as a string
+         */
+        function processJudgementData(csvText) {
+            const lines = csvText.split('\n').filter(line => line.trim() !== '');
+            
+            // Slice to get only the requested range (A1:D12 -> 12 rows)
+            const rangedLines = lines.slice(0, JUDGEMENT_ROWS_TO_TAKE);
+
+            if (rangedLines.length < 2) {
+                showError('No data found for Judgement sheet.');
+                return; // Stop processing this part if no data
+            }
+
+            const headers = parseCsvRow(rangedLines[0]);
+            const rows = rangedLines.slice(1).map(line => parseCsvRow(line));
+            
+            // --- Logic to find "To Be Arranged" has been MOVED to processOverviewData ---
+            
+            // --- Logic to populate KPI cards was REMOVED from this function ---
+
+            // --- New Logic: Filter out the "Category" column ---
+            const categoryIdx = headers.findIndex(h => h.toUpperCase().trim() === 'CATEGORY');
+            
+            let filteredHeaders = headers;
+            let filteredRows = rows;
+
+            if (categoryIdx > -1) {
+                filteredHeaders = headers.filter((_, index) => index !== categoryIdx);
+                filteredRows = rows.map(row => row.filter((_, index) => index !== categoryIdx));
+            }
+            
+            // Populate the data table
+            populateTable(filteredHeaders, filteredRows, tableHeaderJudgementEl, tableBodyJudgementEl);
+        }
+
+        /**
+         * Parses the CSV text for the Shadi Exp data, filters, and displays it
+         * @param {string} csvText - The raw CSV data as a string
+         */
+        function processShadiData(csvText) {
+            const lines = csvText.split('\n').filter(line => line.trim() !== '');
+            
+            if (lines.length < 2) {
+                showError('No data found in the Shadi Exp sheet.');
+                return; 
+            }
+
+            const originalHeaders = parseCsvRow(lines[0]);
+            const allRows = lines.slice(1).map(line => parseCsvRow(line));
+
+            // --- 1. Filter Rows ---
+            // Find rows where any cell contains "SHADI EXP"
+            const filteredRows = allRows.filter(row => 
+                row.some(cell => cell.trim().toUpperCase() === 'SHADI EXP')
+            );
+
+            if (filteredRows.length === 0) {
+                console.warn('No rows found with "SHADI EXP"');
+                // We'll just show an empty table, which is fine.
+            }
+
+            // --- 2. Map Columns ---
+            // Find the indexes of the columns we want
+            const dateIdx = originalHeaders.findIndex(h => h.trim().toUpperCase() === 'DATE');
+            const categoryIdx = originalHeaders.findIndex(h => h.trim().toUpperCase() === 'CATEGORY');
+            const particularsIdx = originalHeaders.findIndex(h => h.trim().toUpperCase() === 'PARTICULARS');
+            const amountIdx = originalHeaders.findIndex(h => h.trim().toUpperCase() === 'AMOUNT');
+
+            // --- 2.5. Calculate Total ---
+            let totalAmount = 0;
+            if (amountIdx > -1) {
+                filteredRows.forEach(row => {
+                    // Get the value from the original row at the correct index
+                    const amountStr = String(row[amountIdx]).replace(/[^0-9.-]+/g, '');
+                    if (amountStr !== '' && !isNaN(parseFloat(amountStr))) {
+                        totalAmount += parseFloat(amountStr);
+                    }
+                });
+            }
+            
+            // Update the DOM element
+            if (shadiTotalAmountEl) {
+                shadiTotalAmountEl.textContent = totalAmount.toLocaleString();
+            }
+
+            // Define the new headers we want to display
+            const newHeaders = ['DATE', 'CATEGORY', 'PARTICULARS', 'AMOUNT'];
+
+            // --- 3. Transform Data ---
+            // Create new rows with only the selected columns
+            const newRows = filteredRows.map(row => {
+                return [
+                    dateIdx > -1 ? row[dateIdx] : 'N/A',
+                    categoryIdx > -1 ? row[categoryIdx] : 'N/A',
+                    particularsIdx > -1 ? row[particularsIdx] : 'N/A',
+                    amountIdx > -1 ? row[amountIdx] : 'N/A',
+                ];
+            });
+
+            // --- 4. Populate Table ---
+            populateTable(newHeaders, newRows, tableHeaderShadiEl, tableBodyShadiEl);
+        }
+
+        /**
+         * Robust CSV row parser
+         * @param {string} rowString - A single line from CSV
+         * @returns {string[]} An array of cell values
+         */
+        function parseCsvRow(rowString) {
+            // This regex handles values with commas inside quotes
+            return rowString.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/)
+                            .map(cell => cell.trim().replace(/^"|"$/g, ''));
+        }
+
+        /**
+         * Calculates the totals for "CURRENT" and "UPCOMING" and displays them
+         * @param {string[]} headers - Array of header names
+         *m * @param {string[][]} rows - 2D array of data rows
+         */
+        /* This function is no longer used, totals are from Judgement sheet
+        function calculateAndDisplayTotals(headers, rows) {
+            ...
+        }
+        */
+
+        /**
+         * Populates a specific HTML table with headers and data
+         * @param {string[]} headers - Array of header names
+         * @param {string[][]} rows - 2D array of data rows
+         * @param {HTMLElement} headerEl - The <thead> element
+         * @param {HTMLElement} bodyEl - The <tbody> element
+         */
+        function populateTable(headers, rows, headerEl, bodyEl) {
+            // Create table header
+            let headerHtml = '<tr>';
+            headers.forEach(header => {
+                headerHtml += `<th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">${header}</th>`;
+            });
+            headerHtml += '</tr>';
+            headerEl.innerHTML = headerHtml;
+
+            // Create table body
+            let bodyHtml = '';
+            rows.forEach(row => {
+                bodyHtml += '<tr>';
+                row.forEach((cell, index) => {
+                    // Check if the cell is numeric (and not the first column)
+                    // Added replace(/,/g, '') to handle numbers like '1,000'
+                    const isNumeric = index > 0 && !isNaN(parseFloat(cell.replace(/,/g, '').replace(/[^0-9.-]+/g, '')));
+                    bodyHtml += `<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 ${isNumeric ? 'text-center' : 'text-left'}">${cell}</td>`;
+                });
+                bodyHtml += '</tr>';
+            });
+            bodyEl.innerHTML = bodyHtml;
+        }
+
+        /**
+         * Shows or hides the loader
+         * @param {boolean} show - True to show, false to hide
+         */
+        function showLoader(show) {
+            if (show) {
+                loader.style.display = 'block';
+            } else {
+                loader.style.display = 'none';
+            }
+        }
+
+        /**
+         * Shows an error message
+         * @param {string | null} message - The error message to show. Pass null to hide.
+         */
+        function showError(message) {
+            if (message) {
+                errorText.textContent = message;
+                errorMessage.classList.remove('hidden');
+            } else {
+                errorMessage.classList.add('hidden');
+            }
+        }
+
+    </script>
+</body>
+</html>
